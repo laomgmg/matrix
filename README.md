@@ -1,5 +1,49 @@
 # Matrix
 
+
+---
+## Git Workflow
+
+1. Clone the repository:
+   ```bash
+   git clone <repository-url>
+   ```
+
+2. Switch to development:
+   ```bash
+   git checkout development
+   git pull origin development
+   ```
+
+3. Create your feature branch:
+   ```bash
+   git checkout -b feature/your-feature
+   ```
+
+4. Make your changes, then commit:
+   ```bash
+   git add .
+   git commit -m "Describe your changes"
+   ```
+
+5. Push your branch:
+   ```bash
+   git push -u origin feature/your-feature
+   ```
+
+6. Open a Pull Request on GitHub:
+   - **From:** your feature branch
+   - **Into:** `development`
+
+### Rules
+- Never push directly to `main` or `development`.
+- Work only on your assigned feature.
+- Pull the latest `development` before creating a feature branch.
+- Wait for PR review before merging.
+- Use clear commit messages.
+
+---
+
 **Connect. Share. Grow.**
 
 Matrix is a mobile platform designed to help people build meaningful relationships by discovering others with similar interests and connecting with them.
