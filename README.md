@@ -42,6 +42,54 @@
 - Wait for PR review before merging.
 - Use clear commit messages.
 
+## Features we should have
+1. Create account
+2. Login
+3. Profile basics
+4. Interests
+5. Intentions
+6. Discover
+7. Full profile view (when you tap discover)
+8. Messages
+9. Chat
+10. Edit profile
+11. Preview profile
+12. Blocked users
+
+## (If we have time we could do all these)
+**Sign-up and login**
+
+1. Welcome
+2. Create account
+3. Log in
+4. Forgot password
+5. Verify student email
+
+**Onboarding**
+
+6. Profile basics
+7. Campus life
+8. Interests
+9. Intentions
+
+**Main app**
+
+10. Discover
+11. Full profile view (when you tap someone on Discover)
+12. Matches
+13. Messages
+14. Chat
+15. My profile
+16. Edit profile
+17. Preview profile
+18. Settings
+
+**Settings sub-pages**
+
+19. Account details
+20. Discovery preferences
+21. Privacy controls
+22. Blocked accounts
 ---
 
 **Connect. Share. Grow.**
@@ -106,15 +154,8 @@ Before getting started, install:
 
 ## Project Structure
 
-```text
-matrix/
-├── src/
-│   └── app/          # Application screens and routing
-├── assets/           # Images, fonts and other assets
-├── package.json      # Dependencies and scripts
-├── app.json          # Expo configuration
-└── tsconfig.json     # TypeScript configuration
-```
+Please look at the files for this
+
 
 ## Team Collaboration
 
