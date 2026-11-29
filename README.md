@@ -168,18 +168,9 @@ To keep development organized:
 5. Review and discuss Pull Requests before merging.
 6. Communicate with the team when making changes that affect shared components or project structure.
 
-## Development Workflow
+## Design Link
+[Figma Design](https://www.figma.com/make/EpGoEuxC8sidsCRsDWwmEF/Build-Team-Matrix-Mobile-App?t=uPuYrz8jeAD3S0Ao-1)
 
-Our planned application flow:
-
-1. Authentication
-2. User Profile
-3. Discover
-4. View Profile
-5. Send Connection Request
-6. Manage Connections
-7. Accept or Reject Requests
-8. View Connected Users
 
 ## Current Status
 
