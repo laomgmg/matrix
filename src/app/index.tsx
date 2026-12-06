@@ -1,8 +1,14 @@
+<<<<<<< HEAD
 import { StyleSheet, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { globalStyles } from '@/styles/global';
 import { Link } from 'expo-router';
+=======
+import ProfileScreen from '@/components/profile/ProfileScreen';
+>>>>>>> origin/development
 
+// Shows the signed-in user's profile at the app's root route.
 export default function HomeScreen() {
+<<<<<<< HEAD
   return (
     <ScrollView style={globalStyles.container}>
       <Text style={globalStyles.title}>MacroZone</Text>
@@ -28,3 +34,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   }
 });
+=======
+  return <ProfileScreen />;
+}
+>>>>>>> origin/development
