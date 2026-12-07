@@ -5,7 +5,7 @@ import {
   Nunito_700Bold,
   Nunito_800ExtraBold,
 } from '@expo-google-fonts/nunito';
-import { Stack } from 'expo-router';
+import { Stack, type Href } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -55,11 +55,11 @@ function RootNavigator() {
   const isAppReady =
     status === 'signedIn' && Boolean(account?.emailVerified) && profile.onboardingComplete;
 
-  const authedRedirect = isNeedsVerify
+  const authedRedirect = (isNeedsVerify
     ? '/verify-email'
     : isNeedsOnboarding
       ? '/profile-basics'
-      : '/';
+      : '/') as Href;
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
@@ -67,22 +67,22 @@ function RootNavigator() {
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
 
-      <Stack.Protected guard={isNeedsVerify} redirectTo={isSignedOut ? '/welcome' : authedRedirect}>
+      <Stack.Protected guard={isNeedsVerify} redirectTo={(isSignedOut ? '/welcome' : authedRedirect) as Href}>
         <Stack.Screen name="verify-email" />
       </Stack.Protected>
 
       <Stack.Protected
         guard={isNeedsOnboarding}
-        redirectTo={isSignedOut ? '/welcome' : isNeedsVerify ? '/verify-email' : '/'}
+        redirectTo={(isSignedOut ? '/welcome' : isNeedsVerify ? '/verify-email' : '/') as Href}
       >
         <Stack.Screen name="(onboarding)" />
       </Stack.Protected>
 
       <Stack.Protected
         guard={isAppReady}
-        redirectTo={
+        redirectTo={(
           isSignedOut ? '/welcome' : isNeedsVerify ? '/verify-email' : '/profile-basics'
-        }
+        ) as Href}
       >
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="chat/[id]" />
