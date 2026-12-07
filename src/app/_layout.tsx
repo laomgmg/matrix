@@ -13,6 +13,7 @@ import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { ChatProvider } from '@/context/ChatContext';
 import { ConnectionsProvider } from '@/context/ConnectionsContext';
 import { ProfileProvider, useProfile } from '@/context/ProfileContext';
+import { SettingsProvider } from '@/context/SettingsContext';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -58,7 +59,7 @@ function RootNavigator() {
     ? '/verify-email'
     : isNeedsOnboarding
       ? '/profile-basics'
-      : '/index';
+      : '/';
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
@@ -72,7 +73,7 @@ function RootNavigator() {
 
       <Stack.Protected
         guard={isNeedsOnboarding}
-        redirectTo={isSignedOut ? '/welcome' : isNeedsVerify ? '/verify-email' : '/index'}
+        redirectTo={isSignedOut ? '/welcome' : isNeedsVerify ? '/verify-email' : '/'}
       >
         <Stack.Screen name="(onboarding)" />
       </Stack.Protected>
@@ -88,6 +89,10 @@ function RootNavigator() {
         <Stack.Screen name="profile/[id]" />
         <Stack.Screen name="edit-profile" />
         <Stack.Screen name="preview-profile" />
+        <Stack.Screen name="settings/account" />
+        <Stack.Screen name="settings/discovery" />
+        <Stack.Screen name="settings/privacy" />
+        <Stack.Screen name="settings/blocked" />
       </Stack.Protected>
     </Stack>
   );
@@ -97,12 +102,14 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <ProfileProvider>
-        <ConnectionsProvider>
-          <ChatProvider>
-            <StatusBar style="dark" />
-            <RootNavigator />
-          </ChatProvider>
-        </ConnectionsProvider>
+        <SettingsProvider>
+          <ConnectionsProvider>
+            <ChatProvider>
+              <StatusBar style="dark" />
+              <RootNavigator />
+            </ChatProvider>
+          </ConnectionsProvider>
+        </SettingsProvider>
       </ProfileProvider>
     </AuthProvider>
   );

@@ -13,19 +13,21 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import ConversationRow from '@/components/chat/ConversationRow';
 import NewMessageModal from '@/components/chat/NewMessageModal';
 import { useChat } from '@/context/ChatContext';
+import { useConnections } from '@/context/ConnectionsContext';
 import { CHAT_COLORS } from '@/styles/chatTheme';
 import type { UserProfile } from '@/types/user';
 
 /** Displays the searchable list of active conversations matching the Figma design. */
 export default function MessagesScreen() {
   const { conversations, startConversation } = useChat();
+  const { blockedIds } = useConnections();
   const [searchQuery, setSearchQuery] = useState('');
   const [isComposeOpen, setIsComposeOpen] = useState(false);
 
   const visibleConversations = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return conversations.filter((item) => {
-      if (item.isBlocked) {
+      if (item.isBlocked || blockedIds.includes(item.participantId)) {
         return false;
       }
       if (!query) {
@@ -37,7 +39,7 @@ export default function MessagesScreen() {
         item.name.toLowerCase().includes(query) || lastMsg.includes(query)
       );
     });
-  }, [conversations, searchQuery]);
+  }, [conversations, blockedIds, searchQuery]);
 
   const handleOpenChat = (conversationId: string) => {
     router.push({

@@ -33,7 +33,7 @@ export default function UserProfileScreen() {
     if (router.canGoBack()) {
       router.back();
     } else {
-      router.replace('/index');
+      router.replace('/');
     }
   };
 

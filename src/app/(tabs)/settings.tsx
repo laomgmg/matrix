@@ -1,105 +1,149 @@
+import { Ionicons } from '@expo/vector-icons';
+import { router, type Href } from 'expo-router';
+import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import Button from '@/components/ui/Button';
+import Screen from '@/components/ui/Screen';
+import { useAuth } from '@/context/AuthContext';
+import { useConnections } from '@/context/ConnectionsContext';
+import { useSettings } from '@/context/SettingsContext';
+import { colors, fonts, radius } from '@/theme';
 
-import React, { useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  Switch,
-  TouchableOpacity,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
+interface SettingsRowItem {
+  icon: keyof typeof Ionicons.glyphMap;
+  title: string;
+  subtitle: string;
+  route: Href;
+}
 
+/**
+ * Settings screen (matches image16.png).
+ * Links to Account details, Discovery preferences, Privacy controls, Blocked accounts,
+ * persists notification toggles, and signs out cleanly.
+ */
 export default function SettingsScreen() {
-  const [newMatches, setNewMatches] = useState(true);
-  const [messages, setMessages] = useState(true);
-  const [discoverTips, setDiscoverTips] = useState(false);
+  const { signOut } = useAuth();
+  const { blockedUsers } = useConnections();
+  const { settings, updateNotifications } = useSettings();
 
-  const sections = [
+  const sections: { title: string; items: SettingsRowItem[] }[] = [
     {
-      title: "Account",
+      title: 'Account',
       items: [
-        { icon: "person-outline", title: "Account details", subtitle: "Email, password and verification" },
-        { icon: "eye-outline", title: "Discovery preferences", subtitle: "Who you want to meet" },
+        {
+          icon: 'person-outline',
+          title: 'Account details',
+          subtitle: 'Email, password and verification',
+          route: '/settings/account' as Href,
+        },
+        {
+          icon: 'eye-outline',
+          title: 'Discovery preferences',
+          subtitle: 'Who you want to meet',
+          route: '/settings/discovery' as Href,
+        },
       ],
     },
     {
-      title: "Privacy & safety",
+      title: 'Privacy & safety',
       items: [
-        { icon: "shield-outline", title: "Privacy controls", subtitle: "Profile visibility and activity" },
-        { icon: "close-outline", title: "Blocked accounts", subtitle: "Manage blocked students" },
+        {
+          icon: 'shield-outline',
+          title: 'Privacy controls',
+          subtitle: 'Profile visibility and activity',
+          route: '/settings/privacy' as Href,
+        },
+        {
+          icon: 'close-outline',
+          title: 'Blocked accounts',
+          subtitle:
+            blockedUsers.length > 0
+              ? `${blockedUsers.length} blocked ${blockedUsers.length === 1 ? 'student' : 'students'}`
+              : 'Manage blocked students',
+          route: '/settings/blocked' as Href,
+        },
       ],
     },
   ];
 
-  const notifications = [
+  const notifications: {
+    icon: keyof typeof Ionicons.glyphMap;
+    title: string;
+    subtitle: string;
+    value: boolean;
+    onChange: (value: boolean) => void;
+  }[] = [
     {
-      icon: "heart-outline",
-      title: "New matches",
-      subtitle: "When someone likes you back",
-      value: newMatches,
-      setter: setNewMatches,
+      icon: 'heart-outline',
+      title: 'New matches',
+      subtitle: 'When someone likes you back',
+      value: settings.notifications.newMatches,
+      onChange: (newMatches) => updateNotifications({ newMatches }),
     },
     {
-      icon: "chatbubble-outline",
-      title: "Messages",
-      subtitle: "New messages and replies",
-      value: messages,
-      setter: setMessages,
+      icon: 'chatbubble-outline',
+      title: 'Messages',
+      subtitle: 'New messages and replies',
+      value: settings.notifications.messages,
+      onChange: (messages) => updateNotifications({ messages }),
     },
     {
-      icon: "sparkles-outline",
-      title: "Discover tips",
-      subtitle: "Helpful connection suggestions",
-      value: discoverTips,
-      setter: setDiscoverTips,
+      icon: 'sparkles-outline',
+      title: 'Discover tips',
+      subtitle: 'Helpful connection suggestions',
+      value: settings.notifications.discoverTips,
+      onChange: (discoverTips) => updateNotifications({ discoverTips }),
     },
   ];
+
+  const handleLogOut = () => {
+    Alert.alert('Log out?', 'You can log back in anytime with your student email.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Log out',
+        style: 'destructive',
+        onPress: () => {
+          void signOut();
+        },
+      },
+    ]);
+  };
 
   return (
-    <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.content}
-      >
-        <Text style={styles.heading}>Settings</Text>
-        <Text style={styles.description}>
-          Make Team Matrix work for you.
-        </Text>
+    <Screen edges={['top', 'left', 'right']}>
+      <Text style={styles.heading}>Settings</Text>
+      <Text style={styles.description}>Make Team Matrix work for you.</Text>
 
-        {sections.map((section) => (
-          <View key={section.title}>
-            <Text style={styles.sectionTitle}>{section.title}</Text>
-            <View style={styles.card}>
-              {section.items.map((item, index) => (
-                <TouchableOpacity
-                  key={item.title}
-                  style={[
-                    styles.row,
-                    index !== section.items.length - 1 && styles.border,
-                  ]}
-                >
-                  <View style={styles.iconBox}>
-                    <Ionicons
-                      name={item.icon as any}
-                      size={21}
-                      color="#713BFF"
-                    />
-                  </View>
-
-                  <View style={styles.rowText}>
-                    <Text style={styles.rowTitle}>{item.title}</Text>
-                    <Text style={styles.subtitle}>{item.subtitle}</Text>
-                  </View>
-
-                  <Ionicons name="chevron-forward" size={19} color="#25213B" />
-                </TouchableOpacity>
-              ))}
-            </View>
+      {sections.map((section) => (
+        <View key={section.title} style={styles.section}>
+          <Text style={styles.sectionTitle}>{section.title}</Text>
+          <View style={styles.card}>
+            {section.items.map((item, index) => (
+              <Pressable
+                key={item.title}
+                accessibilityRole="button"
+                accessibilityLabel={item.title}
+                onPress={() => router.push(item.route)}
+                style={({ pressed }) => [
+                  styles.row,
+                  index !== section.items.length - 1 && styles.divider,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <View style={styles.iconBox}>
+                  <Ionicons name={item.icon} size={20} color={colors.primary} />
+                </View>
+                <View style={styles.rowText}>
+                  <Text style={styles.rowTitle}>{item.title}</Text>
+                  <Text style={styles.rowSubtitle}>{item.subtitle}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={19} color={colors.textPrimary} />
+              </Pressable>
+            ))}
           </View>
-        ))}
+        </View>
+      ))}
 
+      <View style={styles.section}>
         <Text style={styles.sectionTitle}>Notifications</Text>
         <View style={styles.card}>
           {notifications.map((item, index) => (
@@ -107,129 +151,114 @@ export default function SettingsScreen() {
               key={item.title}
               style={[
                 styles.row,
-                index !== notifications.length - 1 && styles.border,
+                index !== notifications.length - 1 && styles.divider,
               ]}
             >
               <View style={styles.iconBox}>
-                <Ionicons
-                  name={item.icon as any}
-                  size={21}
-                  color="#713BFF"
-                />
+                <Ionicons name={item.icon} size={20} color={colors.primary} />
               </View>
-
               <View style={styles.rowText}>
                 <Text style={styles.rowTitle}>{item.title}</Text>
-                <Text style={styles.subtitle}>{item.subtitle}</Text>
+                <Text style={styles.rowSubtitle}>{item.subtitle}</Text>
               </View>
-
               <Switch
                 value={item.value}
-                onValueChange={item.setter}
-                trackColor={{ false: "#DAD5DF", true: "#713BFF" }}
-                thumbColor="#FFFFFF"
+                onValueChange={item.onChange}
+                trackColor={{ false: colors.border, true: colors.primary }}
+                thumbColor={colors.surface}
               />
             </View>
           ))}
         </View>
+      </View>
 
-        <TouchableOpacity style={styles.logout}>
-          <Ionicons name="log-in-outline" size={21} color="#E0444D" />
-          <Text style={styles.logoutText}>Log out</Text>
-        </TouchableOpacity>
+      <Button
+        label="Log out"
+        variant="danger"
+        icon="log-out-outline"
+        onPress={handleLogOut}
+        style={styles.logoutButton}
+      />
 
-        <Text style={styles.version}>Team Matrix · Version 1.0</Text>
-      </ScrollView>
-    </SafeAreaView>
+      <Text style={styles.version}>Team Matrix · Version 1.0</Text>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#FFF9F2",
-  },
-  content: {
-    paddingHorizontal: 20,
-    paddingTop: 15,
-    paddingBottom: 25,
-  },
   heading: {
-    fontSize: 27,
-    fontWeight: "bold",
-    color: "#30283D",
+    fontFamily: fonts.heading,
+    fontSize: 30,
+    color: colors.textPrimary,
+    marginTop: 6,
   },
   description: {
-    fontSize: 11,
-    color: "#92899B",
-    marginTop: 3,
-    marginBottom: 22,
+    fontFamily: fonts.body,
+    fontSize: 13,
+    color: colors.textSecondary,
+    marginTop: 2,
+    marginBottom: 20,
+  },
+  section: {
+    marginBottom: 18,
   },
   sectionTitle: {
+    fontFamily: fonts.bodyExtraBold,
     fontSize: 13,
-    fontWeight: "700",
-    color: "#82798C",
-    marginBottom: 9,
-    marginTop: 5,
+    color: colors.textSecondary,
+    marginBottom: 8,
   },
   card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 17,
-    marginBottom: 17,
-    overflow: "hidden",
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    overflow: 'hidden',
   },
   row: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 9,
-    paddingVertical: 11,
-    minHeight: 67,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+    gap: 12,
   },
-  border: {
-    borderBottomWidth: 0.6,
-    borderBottomColor: "#F0EDF2",
+  pressed: {
+    backgroundColor: '#FAF7FD',
+  },
+  divider: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.divider,
   },
   iconBox: {
     width: 40,
     height: 40,
-    borderRadius: 13,
-    backgroundColor: "#F0E9FF",
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 10,
+    borderRadius: radius.md,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   rowText: {
     flex: 1,
   },
   rowTitle: {
-    fontSize: 11,
-    fontWeight: "600",
-    color: "#393347",
+    fontFamily: fonts.bodyExtraBold,
+    fontSize: 14,
+    color: colors.textPrimary,
   },
-  subtitle: {
-    fontSize: 8,
-    color: "#A39BAA",
+  rowSubtitle: {
+    fontFamily: fonts.body,
+    fontSize: 12,
+    color: colors.textMuted,
+    marginTop: 2,
+  },
+  logoutButton: {
     marginTop: 4,
   },
-  logout: {
-    backgroundColor: "#FFE5E3",
-    height: 47,
-    borderRadius: 15,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    marginTop: -2,
-  },
-  logoutText: {
-    color: "#DF414B",
-    fontWeight: "700",
-    fontSize: 13,
-  },
   version: {
-    textAlign: "center",
-    fontSize: 8,
-    color: "#AAA1AD",
-    marginTop: 13,
+    fontFamily: fonts.body,
+    fontSize: 11,
+    color: colors.textMuted,
+    textAlign: 'center',
+    marginTop: 14,
   },
 });

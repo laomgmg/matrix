@@ -25,6 +25,7 @@ interface ChatContextValue {
   startConversation: (user: UserProfile) => string;
   toggleMute: (conversationId: string) => void;
   blockConversation: (conversationId: string) => void;
+  unblockByParticipantId: (participantId: string) => void;
   deleteConversation: (conversationId: string) => void;
 }
 
@@ -226,6 +227,16 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     [clearTimersForConversation]
   );
 
+  const unblockByParticipantId = useCallback((participantId: string) => {
+    setConversations((current) =>
+      current.map((item) =>
+        item.participantId === participantId || item.id === participantId
+          ? { ...item, isBlocked: false }
+          : item
+      )
+    );
+  }, []);
+
   const deleteConversation = useCallback(
     (conversationId: string) => {
       clearTimersForConversation(conversationId);
@@ -247,6 +258,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         startConversation,
         toggleMute,
         blockConversation,
+        unblockByParticipantId,
         deleteConversation,
       }}
     >
