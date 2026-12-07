@@ -62,7 +62,7 @@ export default function NewMessageModal({
                   pressed && styles.userRowPressed,
                 ]}
               >
-                <Image source={{ uri: item.avatarUrl }} style={styles.avatar} />
+                <Image source={{ uri: item.photos[0] }} style={styles.avatar} />
                 <View style={styles.userInfo}>
                   <View style={styles.userNameRow}>
                     <Text style={styles.userName}>

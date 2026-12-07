@@ -10,25 +10,26 @@ export const INTENTION_LABELS: Record<Intention, string> = {
   both: 'Open to both',
 };
 
-// Describes the shared preference answers stored for a sample user.
-export interface UserProfileValues {
-  kids: string;
-  money: string;
-  religion: string;
-  lifestyle: string;
-}
-
-// Matches the existing sample-user records used by Discover until Step 5 updates them.
+/** Another student shown in Discover, Full profile, Matches and Chat. */
 export interface UserProfile {
   id: string;
   name: string;
   age: number;
+  gender: Gender;
+  department: string;
+  level: string;
   bio: string;
-  avatarUrl: string;
-  values: UserProfileValues;
+  interests: string[];
+  intention: Intention;
+  /** Remote image URLs; the first one is the main photo. */
+  photos: string[];
+  isVerified: boolean;
+  isOnline: boolean;
+  /** True when this student has already liked the signed-in user (demo match trigger). */
+  likesYou: boolean;
 }
 
-// Holds the signed-in user's profile fields filled in during onboarding and Edit Profile.
+/** The signed-in student's own profile, filled in during onboarding and Edit Profile. */
 export interface CurrentUserProfile {
   name: string;
   age: number;

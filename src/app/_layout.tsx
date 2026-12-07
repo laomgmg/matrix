@@ -11,6 +11,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { ChatProvider } from '@/context/ChatContext';
+import { ConnectionsProvider } from '@/context/ConnectionsContext';
 import { ProfileProvider, useProfile } from '@/context/ProfileContext';
 
 SplashScreen.preventAutoHideAsync();
@@ -84,6 +85,7 @@ function RootNavigator() {
       >
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="chat/[id]" />
+        <Stack.Screen name="profile/[id]" />
         <Stack.Screen name="edit-profile" />
         <Stack.Screen name="preview-profile" />
       </Stack.Protected>
@@ -95,10 +97,12 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <ProfileProvider>
-        <ChatProvider>
-          <StatusBar style="dark" />
-          <RootNavigator />
-        </ChatProvider>
+        <ConnectionsProvider>
+          <ChatProvider>
+            <StatusBar style="dark" />
+            <RootNavigator />
+          </ChatProvider>
+        </ConnectionsProvider>
       </ProfileProvider>
     </AuthProvider>
   );
