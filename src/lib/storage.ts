@@ -6,8 +6,8 @@ import { Platform } from 'react-native';
  * Small storage wrappers so the rest of the app never touches storage APIs directly.
  *
  * - `secureStorage` holds secrets (accounts with password hashes, the session).
- *   It uses the device keychain/keystore through expo-secure-store. SecureStore
- *   doesn't work on web, so the web build falls back to AsyncStorage (localStorage).
+ *   It prefers the device keychain/keystore via expo-secure-store, and falls back
+ *   to AsyncStorage on web or if SecureStore is unavailable on a test device/build.
  * - `jsonStorage` holds ordinary app data (profiles, likes, chats) as JSON in AsyncStorage.
  */
 
@@ -15,21 +15,36 @@ const isWeb = Platform.OS === 'web';
 
 export const secureStorage = {
   async getItem(key: string): Promise<string | null> {
-    return isWeb ? AsyncStorage.getItem(key) : SecureStore.getItemAsync(key);
+    if (!isWeb) {
+      try {
+        const value = await SecureStore.getItemAsync(key);
+        if (value !== null) return value;
+      } catch {
+        // Fall through to AsyncStorage if SecureStore is unavailable.
+      }
+    }
+    return AsyncStorage.getItem(key);
   },
   async setItem(key: string, value: string): Promise<void> {
-    if (isWeb) {
-      await AsyncStorage.setItem(key, value);
-    } else {
-      await SecureStore.setItemAsync(key, value);
+    if (!isWeb) {
+      try {
+        await SecureStore.setItemAsync(key, value);
+        return;
+      } catch {
+        // Fall through to AsyncStorage if SecureStore is unavailable.
+      }
     }
+    await AsyncStorage.setItem(key, value);
   },
   async removeItem(key: string): Promise<void> {
-    if (isWeb) {
-      await AsyncStorage.removeItem(key);
-    } else {
-      await SecureStore.deleteItemAsync(key);
+    if (!isWeb) {
+      try {
+        await SecureStore.deleteItemAsync(key);
+      } catch {
+        // Ignore SecureStore deletion errors and also clear fallback storage.
+      }
     }
+    await AsyncStorage.removeItem(key);
   },
 };
 

@@ -49,8 +49,32 @@ const CODE_LIFETIME_MS = 10 * 60 * 1000; // codes expire after 10 minutes
 
 // ---------- internal helpers ----------
 
+/** Fallback non-cryptographic digest used only if native/WebCrypto SHA-256 is unavailable (e.g. HTTP web). */
+function fallbackHash(value: string): string {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < value.length; i += 1) {
+    const ch = value.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 0x01000193);
+    h2 = Math.imul(h2 ^ (ch + i), 0x85ebca6b);
+  }
+  return `${(h1 >>> 0).toString(16).padStart(8, '0')}${(h2 >>> 0).toString(16).padStart(8, '0')}`.repeat(4);
+}
+
 async function sha256(value: string): Promise<string> {
-  return Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, value);
+  try {
+    return await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, value);
+  } catch {
+    return fallbackHash(value);
+  }
+}
+
+function randomId(): string {
+  try {
+    return Crypto.randomUUID();
+  } catch {
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+  }
 }
 
 /** SecureStore keys may only contain letters, numbers, ".", "-" and "_", so we hash the email. */
@@ -78,8 +102,12 @@ function toPublicAccount({ passwordHash: _hash, salt: _salt, ...account }: Store
 
 /** Random 4-digit string from "0000" to "9999". */
 function generateCode(): string {
-  const [a, b] = Crypto.getRandomBytes(2);
-  return String(((a << 8) | b) % 10000).padStart(4, '0');
+  try {
+    const [a, b] = Crypto.getRandomBytes(2);
+    return String(((a << 8) | b) % 10000).padStart(4, '0');
+  } catch {
+    return String(Math.floor(Math.random() * 10000)).padStart(4, '0');
+  }
 }
 
 async function saveCode(email: string, purpose: CodePurpose): Promise<string> {
@@ -122,9 +150,9 @@ export async function createAccount(input: {
     throw new AuthError('An account with this email already exists. Try logging in.');
   }
 
-  const salt = Crypto.randomUUID();
+  const salt = randomId();
   const stored: StoredAccount = {
-    id: Crypto.randomUUID(),
+    id: randomId(),
     fullName: input.fullName.trim(),
     email,
     emailVerified: false,
@@ -176,7 +204,7 @@ export async function resetPassword(email: string, code: string, newPassword: st
   if (!stored) throw new AuthError('Account not found.');
 
   await consumeCode(email, 'reset-password', code);
-  const salt = Crypto.randomUUID();
+  const salt = randomId();
   await writeAccount({ ...stored, salt, passwordHash: await hashPassword(newPassword, salt) });
 }
 
@@ -190,7 +218,7 @@ export async function changePassword(
   if ((await hashPassword(currentPassword, stored.salt)) !== stored.passwordHash) {
     throw new AuthError('Your current password is not correct.');
   }
-  const salt = Crypto.randomUUID();
+  const salt = randomId();
   await writeAccount({ ...stored, salt, passwordHash: await hashPassword(newPassword, salt) });
 }
 

@@ -36,7 +36,9 @@ function RootNavigator() {
     Nunito_800ExtraBold,
   });
 
-  const isReady = fontsLoaded && status !== 'loading' && (status === 'signedOut' || profileLoaded);
+  // Wait for fonts and initial session restore before hiding splash, but never unmount
+  // the navigator when signing in/out so Stack.Protected transitions cleanly.
+  const isReady = fontsLoaded && status !== 'loading';
 
   useEffect(() => {
     if (isReady) {
@@ -51,9 +53,14 @@ function RootNavigator() {
   const isSignedOut = status === 'signedOut';
   const isNeedsVerify = status === 'signedIn' && !account?.emailVerified;
   const isNeedsOnboarding =
-    status === 'signedIn' && Boolean(account?.emailVerified) && !profile.onboardingComplete;
+    status === 'signedIn' &&
+    Boolean(account?.emailVerified) &&
+    (!profileLoaded || !profile.onboardingComplete);
   const isAppReady =
-    status === 'signedIn' && Boolean(account?.emailVerified) && profile.onboardingComplete;
+    status === 'signedIn' &&
+    Boolean(account?.emailVerified) &&
+    profileLoaded &&
+    profile.onboardingComplete;
 
   const authedRedirect = (isNeedsVerify
     ? '/verify-email'
