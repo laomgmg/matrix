@@ -50,7 +50,7 @@ export default function MatchesScreen() {
         <IconButton
           icon="compass-outline"
           accessibilityLabel="Back to Discover"
-          onPress={() => router.replace('/')}
+          onPress={() => router.replace('/' as Href)}
         />
       </View>
 
