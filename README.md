@@ -5,6 +5,61 @@
 Team Matrix is a campus-focused social discovery mobile application built with **Expo (SDK 58)**, **React Native**, **TypeScript**, and **Expo Router**. It helps students build meaningful friendships and connections by matching on shared interests, department, academic level, and relationship intentions.
 
 ---
+## Git Workflow
+
+1. Clone the repository:
+   ```bash
+   git clone <repository-url>
+   ```
+
+2. Switch to development:
+   ```bash
+   git checkout development
+   git pull origin development
+   ```
+
+3. Create your feature branch:
+   ```bash
+   git checkout -b feature/your-feature
+   ```
+
+4. Make your changes, then commit:
+   ```bash
+   git add .
+   git commit -m "Describe your changes"
+   ```
+
+5. Push your branch:
+   ```bash
+   git push -u origin feature/your-feature
+   ```
+
+6. Open a Pull Request on GitHub:
+   - **From:** your feature branch
+   - **Into:** `development`
+
+### Rules
+- Never push directly to `main` or `development`.
+- Work only on your assigned feature.
+- Pull the latest `development` before creating a feature branch.
+- Wait for PR review before merging.
+- Use clear commit messages.
+
+## Features we should have
+1. Create account
+2. Login
+3. Profile basics
+4. Interests
+5. Intentions
+6. Discover
+7. Full profile view (when you tap discover)
+8. Messages
+9. Chat
+10. Edit profile
+11. Preview profile
+12. Blocked users
+
+---
 
 ## Table of Contents
 
