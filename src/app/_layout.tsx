@@ -58,7 +58,7 @@ function RootNavigator() {
     ? '/verify-email'
     : isNeedsOnboarding
       ? '/profile-basics'
-      : '/';
+      : '/index';
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
@@ -72,7 +72,7 @@ function RootNavigator() {
 
       <Stack.Protected
         guard={isNeedsOnboarding}
-        redirectTo={isSignedOut ? '/welcome' : isNeedsVerify ? '/verify-email' : '/'}
+        redirectTo={isSignedOut ? '/welcome' : isNeedsVerify ? '/verify-email' : '/index'}
       >
         <Stack.Screen name="(onboarding)" />
       </Stack.Protected>
