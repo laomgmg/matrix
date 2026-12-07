@@ -56,40 +56,6 @@
 11. Preview profile
 12. Blocked users
 
-## (If we have time we could do all these)
-**Sign-up and login**
-
-1. Welcome
-2. Create account
-3. Log in
-4. Forgot password
-5. Verify student email
-
-**Onboarding**
-
-6. Profile basics
-7. Campus life
-8. Interests
-9. Intentions
-
-**Main app**
-
-10. Discover
-11. Full profile view (when you tap someone on Discover)
-12. Matches
-13. Messages
-14. Chat
-15. My profile
-16. Edit profile
-17. Preview profile
-18. Settings
-
-**Settings sub-pages**
-
-19. Account details
-20. Discovery preferences
-21. Privacy controls
-22. Blocked accounts
 ---
 
 **Connect. Share. Grow.**
