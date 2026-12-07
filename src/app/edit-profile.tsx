@@ -123,12 +123,20 @@ export default function EditProfileScreen() {
       bio: draft.bio,
       interests: draft.interests,
     });
-    router.replace('/');
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/profile');
+    }
   };
 
   // Discard the local draft and return without changing shared profile data.
   const handleCancel = () => {
-    router.replace('/');
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/profile');
+    }
   };
 
   const interestOptions = [...new Set([...draft.interests, ...commonInterests])];

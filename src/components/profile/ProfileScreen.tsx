@@ -3,15 +3,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import ProfileDetailsCard from '@/components/profile/ProfileDetailsCard';
 
-// Keeps the design's navigation visible without implying unfinished tabs work.
-const navigationItems = [
-  { label: 'Discover', icon: '⌖' },
-  { label: 'Matches', icon: '♡' },
-  { label: 'Messages', icon: '▤' },
-  { label: 'Profile', icon: '♙' },
-  { label: 'Settings', icon: '⚙' },
-];
-
 // Shows the page title; profile actions stay with the buttons below the card.
 function ProfileHeader() {
   return (
@@ -61,39 +52,10 @@ function ProfileActions() {
   );
 }
 
-// Renders the visual tabs; destinations outside this feature remain inactive.
-function BottomNavigation() {
-  return (
-    <View accessibilityRole="tablist" style={styles.bottomNavigation}>
-      {navigationItems.map((item) => {
-        const isSelected = item.label === 'Profile';
-
-        return (
-          <View
-            key={item.label}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: isSelected }}
-            style={styles.navigationItem}
-          >
-            <View style={[styles.navigationIconWrap, isSelected && styles.selectedIconWrap]}>
-              <Text style={[styles.navigationIcon, isSelected && styles.selectedNavigationIcon]}>
-                {item.icon}
-              </Text>
-            </View>
-            <Text style={[styles.navigationLabel, isSelected && styles.selectedNavigationLabel]}>
-              {item.label}
-            </Text>
-          </View>
-        );
-      })}
-    </View>
-  );
-}
-
 // Arranges the profile sections in a scrollable, safe-area-aware mobile screen.
 export default function ProfileScreen() {
   return (
-    <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
+    <SafeAreaView edges={['top', 'right', 'left']} style={styles.safeArea}>
       <View style={styles.screen}>
         <ScrollView
           contentContainerStyle={styles.scrollContent}
@@ -104,7 +66,6 @@ export default function ProfileScreen() {
           <CompletenessCard />
           <ProfileActions />
         </ScrollView>
-        <BottomNavigation />
       </View>
     </SafeAreaView>
   );
@@ -219,47 +180,5 @@ const styles = StyleSheet.create({
   previewIcon: {
     color: '#514C61',
     fontSize: 16,
-  },
-  bottomNavigation: {
-    minHeight: 60,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: '#EEEAF1',
-    backgroundColor: '#FFFFFF',
-  },
-  navigationItem: {
-    minWidth: 54,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 4,
-  },
-  navigationIconWrap: {
-    minWidth: 28,
-    minHeight: 25,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 10,
-  },
-  selectedIconWrap: {
-    minWidth: 31,
-    backgroundColor: '#F0E7FF',
-  },
-  navigationIcon: {
-    color: '#AAA4B6',
-    fontSize: 17,
-  },
-  selectedNavigationIcon: {
-    color: '#6938F5',
-  },
-  navigationLabel: {
-    marginTop: 2,
-    color: '#AAA4B6',
-    fontSize: 9,
-  },
-  selectedNavigationLabel: {
-    color: '#6938F5',
-    fontWeight: '700',
   },
 });

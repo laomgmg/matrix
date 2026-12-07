@@ -20,8 +20,9 @@ export default function ProfilePreviewContent() {
   const [heroWidth, setHeroWidth] = useState(0);
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
 
-  // Return directly to My Profile without exposing editing controls in this view.
-  const returnToProfile = () => router.replace('/');
+  // Return to My Profile without exposing editing controls in this view.
+  const returnToProfile = () =>
+    router.canGoBack() ? router.back() : router.replace('/profile');
 
   // Track which shared profile photo is visible in the horizontal gallery.
   const updateActivePhoto = (offsetX: number) => {

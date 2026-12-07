@@ -2,12 +2,12 @@ import { useState } from 'react';
 import {
     Image,
     Pressable,
-    SafeAreaView,
     ScrollView,
     StyleSheet,
     Text,
     View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { MOCK_USERS } from '@/data/mockUsers';
 
@@ -35,7 +35,7 @@ export default function DiscoverScreen() {
 
   if (!user) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
         <View style={styles.emptyContainer}>
           <Text style={styles.emptyIcon}>💗</Text>
           <Text style={styles.emptyTitle}>
