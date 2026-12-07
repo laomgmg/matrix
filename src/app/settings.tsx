@@ -10,6 +10,7 @@ import {
   SafeAreaView,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import BottomTabBar from "@/components/BottomTabBar";
 
 export default function SettingsScreen() {
   const [newMatches, setNewMatches] = useState(true);
@@ -141,32 +142,7 @@ export default function SettingsScreen() {
         <Text style={styles.version}>Team Matrix · Version 1.0</Text>
       </ScrollView>
 
-      <View style={styles.tabBar}>
-        {[
-          { icon: "compass-outline", label: "Discover" },
-          { icon: "person-add-outline", label: "Matches" },
-          { icon: "chatbubble-outline", label: "Messages" },
-          { icon: "person-outline", label: "Profile" },
-          { icon: "settings-outline", label: "Settings" },
-        ].map((tab) => {
-          const active = tab.label === "Settings";
-
-          return (
-            <TouchableOpacity key={tab.label} style={styles.tab}>
-              <View style={active ? styles.activeTab : undefined}>
-                <Ionicons
-                  name={tab.icon as any}
-                  size={20}
-                  color={active ? "#713BFF" : "#A39BAF"}
-                />
-              </View>
-              <Text style={[styles.tabText, active && styles.activeText]}>
-                {tab.label}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
+      <BottomTabBar activeTab="Settings" />
     </SafeAreaView>
   );
 }
@@ -258,33 +234,5 @@ const styles = StyleSheet.create({
     fontSize: 8,
     color: "#AAA1AD",
     marginTop: 13,
-  },
-  tabBar: {
-    flexDirection: "row",
-    backgroundColor: "#FFFFFF",
-    height: 68,
-    justifyContent: "space-around",
-    alignItems: "center",
-    borderTopWidth: 0.5,
-    borderTopColor: "#F0EDF2",
-  },
-  tab: {
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 3,
-  },
-  activeTab: {
-    backgroundColor: "#F0E9FF",
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 10,
-  },
-  tabText: {
-    fontSize: 8,
-    color: "#A39BAF",
-  },
-  activeText: {
-    color: "#713BFF",
-    fontWeight: "700",
   },
 });
