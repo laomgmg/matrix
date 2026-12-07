@@ -18,6 +18,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import MessageBubble from '@/components/chat/MessageBubble';
 import TypingIndicator from '@/components/chat/TypingIndicator';
 import { useChat } from '@/context/ChatContext';
+import { useConnections } from '@/context/ConnectionsContext';
 import { useProfile } from '@/context/ProfileContext';
 import { CHAT_COLORS } from '@/styles/chatTheme';
 import type { ChatMessage } from '@/types/chat';
@@ -41,6 +42,7 @@ export default function ChatScreen() {
     blockConversation,
     deleteConversation,
   } = useChat();
+  const { blockUser } = useConnections();
 
   const conversation = id ? getConversation(id) : undefined;
   const [draft, setDraft] = useState('');
@@ -136,6 +138,7 @@ export default function ChatScreen() {
           style: 'destructive',
           onPress: () => {
             blockConversation(conversation.id);
+            blockUser(conversation.participantId);
             router.replace('/messages');
           },
         },
