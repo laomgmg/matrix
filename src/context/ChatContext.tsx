@@ -185,10 +185,13 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         id: newId,
         participantId: user.id,
         name: firstName,
-        avatarUrl: user.avatarUrl,
-        isVerified: true,
-        isOnline: true,
-        matchReason: `Because you share ${user.values.lifestyle} & ${user.values.money} values`,
+        avatarUrl: user.photos[0] ?? '',
+        isVerified: user.isVerified,
+        isOnline: user.isOnline,
+        matchReason:
+          user.interests.length > 0
+            ? `Because you both love ${user.interests.slice(0, 2).join(' & ')}`
+            : `Both on campus in ${user.department}`,
         matchedDateLabel: 'Today',
         unreadCount: 0,
         lastActivityLabel: 'New',
