@@ -41,7 +41,7 @@ export default function ProfileDetailsCard() {
           <Text style={styles.name}>{profile.name}, {profile.age}</Text>
           <Text accessibilityLabel="Sample profile check" style={styles.nameCheck}>✓</Text>
         </View>
-        <Text style={styles.course}>{profile.course} · {profile.level}</Text>
+        <Text style={styles.course}>{profile.department} · {profile.level}</Text>
 
         {profile.mockVerificationLabel ? (
           <View style={styles.verificationBadge}>

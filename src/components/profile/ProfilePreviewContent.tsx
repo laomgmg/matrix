@@ -120,7 +120,7 @@ export default function ProfilePreviewContent() {
             </View>
 
             <Text style={styles.course}>
-              {profile.course} · {profile.level}
+              {profile.department} · {profile.level}
             </Text>
 
             <View style={styles.section}>

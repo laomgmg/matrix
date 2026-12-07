@@ -1,50 +1,109 @@
 import {
   createContext,
+  useCallback,
   useContext,
+  useEffect,
+  useMemo,
   useState,
   type ReactNode,
 } from 'react';
+import { useAuth } from '@/context/AuthContext';
+import { createDefaultProfile, INITIAL_PROFILE } from '@/data/profile';
+import { jsonStorage } from '@/lib/storage';
 import type { CurrentUserProfile } from '@/types/user';
-import { INITIAL_PROFILE } from '@/data/profile';
 
-// Exposes the current profile and a way to update its fields.
 interface ProfileContextValue {
   profile: CurrentUserProfile;
+  isLoaded: boolean;
   updateProfile: (updates: Partial<CurrentUserProfile>) => void;
+  completeOnboarding: (finalUpdates?: Partial<CurrentUserProfile>) => void;
 }
 
-// Stores the shared profile value that the provider supplies to its children.
 const ProfileContext = createContext<ProfileContextValue | undefined>(undefined);
 
-// Describes the child tree that receives the shared profile state.
-interface ProfileProviderProps {
-  children: ReactNode;
+function profileKey(accountId: string): string {
+  return `matrix.profile.${accountId}`;
 }
 
-// Shares the current profile in memory with all screens inside this provider.
-export function ProfileProvider({ children }: ProfileProviderProps) {
-  // Start with the design's mock profile; this state is not saved across restarts.
-  const [profile, setProfile] = useState<CurrentUserProfile>(INITIAL_PROFILE);
+/**
+ * Stores the signed-in student's profile per account in AsyncStorage so
+ * onboarding progress and Edit Profile changes persist across restarts.
+ */
+export function ProfileProvider({ children }: { children: ReactNode }) {
+  const { status, account } = useAuth();
+  const [storedProfile, setStoredProfile] = useState<CurrentUserProfile>(INITIAL_PROFILE);
+  const [loadedAccountId, setLoadedAccountId] = useState<string | null>(null);
 
-  // Apply only supplied fields to the latest profile, keeping every other field unchanged.
-  const updateProfile = (updates: Partial<CurrentUserProfile>) => {
-    setProfile((currentProfile) => ({ ...currentProfile, ...updates }));
-  };
+  useEffect(() => {
+    if (status !== 'signedIn' || !account) {
+      return;
+    }
 
-  return (
-    <ProfileContext.Provider value={{ profile, updateProfile }}>
-      {children}
-    </ProfileContext.Provider>
+    let active = true;
+    jsonStorage
+      .get<CurrentUserProfile | null>(profileKey(account.id), null)
+      .then((saved) => {
+        if (!active) return;
+        setStoredProfile(saved ?? createDefaultProfile(account.fullName));
+        setLoadedAccountId(account.id);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [status, account]);
+
+  const isLoaded = status === 'signedOut' || (Boolean(account) && loadedAccountId === account?.id);
+  const profile = account && loadedAccountId === account.id ? storedProfile : INITIAL_PROFILE;
+
+  const persist = useCallback(
+    (next: CurrentUserProfile) => {
+      if (account) {
+        void jsonStorage.set(profileKey(account.id), next);
+      }
+    },
+    [account]
   );
+
+  const updateProfile = useCallback(
+    (updates: Partial<CurrentUserProfile>) => {
+      setStoredProfile((current) => {
+        const next = { ...current, ...updates };
+        persist(next);
+        return next;
+      });
+    },
+    [persist]
+  );
+
+  const completeOnboarding = useCallback(
+    (finalUpdates?: Partial<CurrentUserProfile>) => {
+      setStoredProfile((current) => {
+        const next: CurrentUserProfile = {
+          ...current,
+          ...finalUpdates,
+          onboardingComplete: true,
+        };
+        persist(next);
+        return next;
+      });
+    },
+    [persist]
+  );
+
+  const value = useMemo<ProfileContextValue>(
+    () => ({ profile, isLoaded, updateProfile, completeOnboarding }),
+    [profile, isLoaded, updateProfile, completeOnboarding]
+  );
+
+  return <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>;
 }
 
-// Lets screens read and update the shared profile; throws if the provider is missing.
-export function useProfile() {
+/** Read and update the signed-in user's profile. Must be inside `<ProfileProvider>`. */
+export function useProfile(): ProfileContextValue {
   const context = useContext(ProfileContext);
-
   if (!context) {
     throw new Error('useProfile must be used within a ProfileProvider.');
   }
-
   return context;
 }
