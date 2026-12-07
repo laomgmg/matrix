@@ -10,18 +10,20 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
-import { ProfileProvider } from '@/context/ProfileContext';
+import { ProfileProvider, useProfile } from '@/context/ProfileContext';
 
 SplashScreen.preventAutoHideAsync();
 
 /**
- * Root navigator with `Stack.Protected` guards:
- *  - Signed-out users only see `(auth)` (Welcome, Create account, Log in, Forgot password).
- *  - Signed-in users with an unverified email only see `/verify-email`.
- *  - Verified users enter the main app.
+ * Root navigator with 4 mutually exclusive `Stack.Protected` stages:
+ *  1. Signed out      -> `(auth)`
+ *  2. Needs email     -> `/verify-email`
+ *  3. Needs setup     -> `(onboarding)`
+ *  4. Ready           -> main app screens
  */
 function RootNavigator() {
   const { status, account } = useAuth();
+  const { profile, isLoaded: profileLoaded } = useProfile();
   const [fontsLoaded] = useFonts({
     Baloo2_600SemiBold,
     Baloo2_700Bold,
@@ -31,7 +33,7 @@ function RootNavigator() {
     Nunito_800ExtraBold,
   });
 
-  const isReady = fontsLoaded && status !== 'loading';
+  const isReady = fontsLoaded && status !== 'loading' && (status === 'signedOut' || profileLoaded);
 
   useEffect(() => {
     if (isReady) {
@@ -45,19 +47,40 @@ function RootNavigator() {
 
   const isSignedOut = status === 'signedOut';
   const isNeedsVerify = status === 'signedIn' && !account?.emailVerified;
-  const isVerified = status === 'signedIn' && Boolean(account?.emailVerified);
+  const isNeedsOnboarding =
+    status === 'signedIn' && Boolean(account?.emailVerified) && !profile.onboardingComplete;
+  const isAppReady =
+    status === 'signedIn' && Boolean(account?.emailVerified) && profile.onboardingComplete;
+
+  const authedRedirect = isNeedsVerify
+    ? '/verify-email'
+    : isNeedsOnboarding
+      ? '/profile-basics'
+      : '/';
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={isSignedOut} redirectTo={isNeedsVerify ? '/verify-email' : '/'}>
+      <Stack.Protected guard={isSignedOut} redirectTo={authedRedirect}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
 
-      <Stack.Protected guard={isNeedsVerify} redirectTo={isSignedOut ? '/welcome' : '/'}>
+      <Stack.Protected guard={isNeedsVerify} redirectTo={isSignedOut ? '/welcome' : authedRedirect}>
         <Stack.Screen name="verify-email" />
       </Stack.Protected>
 
-      <Stack.Protected guard={isVerified} redirectTo={isNeedsVerify ? '/verify-email' : '/welcome'}>
+      <Stack.Protected
+        guard={isNeedsOnboarding}
+        redirectTo={isSignedOut ? '/welcome' : isNeedsVerify ? '/verify-email' : '/'}
+      >
+        <Stack.Screen name="(onboarding)" />
+      </Stack.Protected>
+
+      <Stack.Protected
+        guard={isAppReady}
+        redirectTo={
+          isSignedOut ? '/welcome' : isNeedsVerify ? '/verify-email' : '/profile-basics'
+        }
+      >
         <Stack.Screen name="index" />
         <Stack.Screen name="settings" />
         <Stack.Screen name="discover" />

@@ -18,7 +18,7 @@ export interface UserProfileValues {
   lifestyle: string;
 }
 
-// Matches the existing sample-user records used by the app.
+// Matches the existing sample-user records used by Discover until Step 5 updates them.
 export interface UserProfile {
   id: string;
   name: string;
@@ -28,14 +28,17 @@ export interface UserProfile {
   values: UserProfileValues;
 }
 
-// Holds the signed-in user's profile fields shown in the profile designs.
+// Holds the signed-in user's profile fields filled in during onboarding and Edit Profile.
 export interface CurrentUserProfile {
   name: string;
   age: number;
-  course: string;
+  gender: Gender;
+  department: string;
   level: string;
   bio: string;
   interests: string[];
+  intention: Intention;
   photoUris: string[];
+  onboardingComplete: boolean;
   mockVerificationLabel?: string;
 }
