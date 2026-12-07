@@ -1,184 +1,156 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import ProfileDetailsCard from '@/components/profile/ProfileDetailsCard';
+import Button from '@/components/ui/Button';
+import IconButton from '@/components/ui/IconButton';
+import Screen from '@/components/ui/Screen';
+import { useProfile } from '@/context/ProfileContext';
+import { colors, fonts, radius } from '@/theme';
+import type { CurrentUserProfile } from '@/types/user';
 
-// Shows the page title; profile actions stay with the buttons below the card.
-function ProfileHeader() {
-  return (
-    <View style={styles.header}>
-      <Text style={styles.pageTitle}>My profile</Text>
-    </View>
-  );
+/** Calculates real profile completeness and suggests the next improvement. */
+function getCompleteness(profile: CurrentUserProfile): { percent: number; tip: string } {
+  let score = 0;
+  if (profile.name.trim()) score += 15;
+  if (profile.department && profile.level) score += 15;
+  if (profile.intention) score += 10;
+  if (profile.photoUris.length >= 1) score += 20;
+  if (profile.photoUris.length >= 2) score += 10;
+  if (profile.bio.trim().length > 0) score += 15;
+  if (profile.interests.length >= 3) score += 15;
+
+  let tip = 'Your profile is complete and ready!';
+  if (profile.photoUris.length === 0) {
+    tip = 'Add a profile photo to stand out.';
+  } else if (profile.photoUris.length === 1) {
+    tip = 'Add one more photo to stand out.';
+  } else if (!profile.bio.trim()) {
+    tip = 'Write a short bio so matches know your vibe.';
+  } else if (profile.interests.length < 3) {
+    tip = 'Pick at least 3 interests for better matches.';
+  }
+
+  return { percent: Math.min(score, 100), tip };
 }
 
-// Keeps the design's demo completeness score visible without implying a calculation.
-function CompletenessCard() {
-  return (
-    <View style={styles.completenessCard}>
-      <View style={styles.progressCircle}>
-        <Text style={styles.progressText}>85%</Text>
-      </View>
-      <View style={styles.completenessCopy}>
-        <Text style={styles.completenessTitle}>Your profile is looking good!</Text>
-        <Text style={styles.completenessCaption}>Add one more photo to stand out.</Text>
-      </View>
-      <Text accessibilityElementsHidden style={styles.chevron}>›</Text>
-    </View>
-  );
-}
-
-// Opens the profile editing and preview routes.
-function ProfileActions() {
-  return (
-    <View style={styles.actions}>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.push('/edit-profile')}
-        style={[styles.actionButton, styles.primaryButton]}
-      >
-        <Text style={styles.primaryButtonText}>Edit profile</Text>
-        <Text style={styles.primaryButtonIcon}>✎</Text>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.push('/preview-profile')}
-        style={[styles.actionButton, styles.secondaryButton]}
-      >
-        <Text style={styles.secondaryButtonText}>Preview profile</Text>
-        <Text style={styles.previewIcon}>◎</Text>
-      </Pressable>
-    </View>
-  );
-}
-
-// Arranges the profile sections in a scrollable, safe-area-aware mobile screen.
+/**
+ * My profile tab screen (matches image14.png).
+ * Shows the student's card, dynamic completeness indicator, and Edit / Preview actions.
+ */
 export default function ProfileScreen() {
+  const { profile } = useProfile();
+  const { percent, tip } = getCompleteness(profile);
+
   return (
-    <SafeAreaView edges={['top', 'right', 'left']} style={styles.safeArea}>
-      <View style={styles.screen}>
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
-          <ProfileHeader />
-          <ProfileDetailsCard />
-          <CompletenessCard />
-          <ProfileActions />
-        </ScrollView>
+    <Screen edges={['top', 'left', 'right']}>
+      <View style={styles.header}>
+        <Text style={styles.pageTitle}>My profile</Text>
+        <IconButton
+          icon="create-outline"
+          accessibilityLabel="Edit profile"
+          onPress={() => router.push('/edit-profile')}
+        />
       </View>
-    </SafeAreaView>
+
+      <ProfileDetailsCard />
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Profile completeness ${percent} percent. ${tip}`}
+        onPress={() => router.push('/edit-profile')}
+        style={styles.completenessCard}
+      >
+        <View style={styles.progressCircle}>
+          <Text style={styles.progressText}>{percent}%</Text>
+        </View>
+        <View style={styles.completenessCopy}>
+          <Text style={styles.completenessTitle}>
+            {percent >= 80 ? 'Your profile is looking good!' : 'Finish setting up your profile'}
+          </Text>
+          <Text style={styles.completenessCaption}>{tip}</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={colors.textPrimary} />
+      </Pressable>
+
+      <View style={styles.actions}>
+        <Button
+          label="Edit profile"
+          icon="create-outline"
+          onPress={() => router.push('/edit-profile')}
+          style={styles.flexButton}
+        />
+        <Button
+          label="Preview profile"
+          variant="secondary"
+          icon="eye-outline"
+          onPress={() => router.push('/preview-profile')}
+          style={styles.flexButton}
+        />
+      </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: '#FFF9F3',
-  },
-  screen: {
-    flex: 1,
-    backgroundColor: '#FFF9F3',
-  },
-  scrollContent: {
-    paddingHorizontal: 16,
-    paddingBottom: 20,
-  },
   header: {
-    minHeight: 54,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 6,
+    marginBottom: 14,
   },
   pageTitle: {
-    color: '#302C43',
-    fontSize: 20,
-    fontWeight: '700',
+    fontFamily: fonts.heading,
+    fontSize: 28,
+    color: colors.textPrimary,
   },
   completenessCard: {
-    minHeight: 66,
+    minHeight: 72,
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 12,
     marginTop: 14,
-    paddingHorizontal: 13,
-    borderRadius: 17,
-    backgroundColor: '#FFF0BA',
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: radius.lg,
+    backgroundColor: colors.yellow,
   },
   progressCircle: {
-    width: 39,
-    height: 39,
+    width: 44,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 3,
-    borderColor: '#6938F5',
-    borderRadius: 20,
-    backgroundColor: '#FFFFFF',
+    borderWidth: 3.5,
+    borderColor: colors.primary,
+    borderRadius: 22,
+    backgroundColor: colors.surface,
   },
   progressText: {
-    color: '#302C43',
-    fontSize: 9,
-    fontWeight: '700',
+    fontFamily: fonts.bodyExtraBold,
+    fontSize: 11,
+    color: colors.textPrimary,
   },
   completenessCopy: {
     flex: 1,
-    marginLeft: 11,
   },
   completenessTitle: {
-    color: '#302C43',
-    fontSize: 12,
-    fontWeight: '700',
+    fontFamily: fonts.bodyExtraBold,
+    fontSize: 13,
+    color: colors.textPrimary,
   },
   completenessCaption: {
+    fontFamily: fonts.body,
+    fontSize: 11,
+    color: colors.textSecondary,
     marginTop: 2,
-    color: '#817C91',
-    fontSize: 10,
-  },
-  chevron: {
-    color: '#302C43',
-    fontSize: 25,
   },
   actions: {
     flexDirection: 'row',
     gap: 10,
-    marginTop: 12,
+    marginTop: 14,
   },
-  actionButton: {
-    minHeight: 48,
+  flexButton: {
     flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    borderRadius: 14,
-  },
-  primaryButton: {
-    backgroundColor: '#6938F5',
-    elevation: 3,
-    shadowColor: '#6938F5',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-  },
-  primaryButtonText: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  primaryButtonIcon: {
-    color: '#FFFFFF',
-    fontSize: 16,
-  },
-  secondaryButton: {
-    borderWidth: 1,
-    borderColor: '#E9E4EF',
-    backgroundColor: '#FFFFFF',
-  },
-  secondaryButtonText: {
-    color: '#514C61',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  previewIcon: {
-    color: '#514C61',
-    fontSize: 16,
   },
 });

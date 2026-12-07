@@ -1,38 +1,31 @@
+import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import {
-  Image,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Chip from '@/components/ui/Chip';
+import IconButton from '@/components/ui/IconButton';
 import { useProfile } from '@/context/ProfileContext';
+import { colors, fonts, radius } from '@/theme';
+import { INTENTION_LABELS } from '@/types/user';
 
-const interestColors = ['#F0E7FF', '#FFE6E4', '#FFF1BD', '#DDF7F0'];
-
-// Presents the shared profile information in the read-only preview design.
+/** Presents the signed-in student's own profile in the public full-profile style. */
 export default function ProfilePreviewContent() {
   const { profile } = useProfile();
-  // Measure the hero after layout so server and client start with the same styles.
   const [heroWidth, setHeroWidth] = useState(0);
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
 
-  // Return to My Profile without exposing editing controls in this view.
   const returnToProfile = () =>
     router.canGoBack() ? router.back() : router.replace('/profile');
 
-  // Track which shared profile photo is visible in the horizontal gallery.
   const updateActivePhoto = (offsetX: number) => {
     if (heroWidth > 0) {
       setActivePhotoIndex(Math.round(offsetX / heroWidth));
     }
   };
 
-  // Build initials from the real profile name for the no-photo fallback.
-  const initials = profile.name
+  const initials = (profile.name || 'Student')
     .split(' ')
     .map((part) => part[0])
     .join('')
@@ -41,10 +34,7 @@ export default function ProfilePreviewContent() {
 
   return (
     <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.pageContent}>
           <View
             onLayout={(event) => setHeroWidth(event.nativeEvent.layout.width)}
@@ -63,14 +53,11 @@ export default function ProfilePreviewContent() {
                 {profile.photoUris.map((photoUri, index) => (
                   <View
                     key={`${photoUri}-${index}`}
-                    style={[
-                      styles.photoPage,
-                      heroWidth > 0 ? { width: heroWidth } : null,
-                    ]}
+                    style={[styles.photoPage, heroWidth > 0 ? { width: heroWidth } : null]}
                   >
                     <Image
                       accessibilityLabel={`${profile.name}'s profile photo ${index + 1}`}
-                      resizeMode="cover"
+                      contentFit="cover"
                       source={{ uri: photoUri }}
                       style={styles.photo}
                     />
@@ -88,15 +75,13 @@ export default function ProfilePreviewContent() {
               </View>
             )}
 
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Back to My Profile"
-              hitSlop={8}
-              onPress={returnToProfile}
-              style={styles.backButton}
-            >
-              <Text style={styles.backIcon}>‹</Text>
-            </Pressable>
+            <View style={styles.backWrap}>
+              <IconButton
+                icon="arrow-back"
+                accessibilityLabel="Back to My Profile"
+                onPress={returnToProfile}
+              />
+            </View>
 
             {profile.photoUris.length > 1 ? (
               <View style={styles.photoCount}>
@@ -109,15 +94,10 @@ export default function ProfilePreviewContent() {
 
           <View style={styles.details}>
             <View style={styles.nameRow}>
-              <Text style={styles.name}>{profile.name}, {profile.age}</Text>
-              {profile.mockVerificationLabel ? (
-                <View
-                  accessibilityLabel={`Mock verification indicator: ${profile.mockVerificationLabel}`}
-                  style={styles.verifiedMark}
-                >
-                  <Text style={styles.verifiedCheck}>✓</Text>
-                </View>
-              ) : null}
+              <Text style={styles.name}>
+                {profile.name || 'Student'}, {profile.age}
+              </Text>
+              <Ionicons name="checkmark-circle" size={20} color={colors.primary} />
             </View>
 
             <Text style={styles.course}>
@@ -126,23 +106,29 @@ export default function ProfilePreviewContent() {
 
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>About me</Text>
-              <Text style={styles.bio}>{profile.bio}</Text>
+              <Text style={styles.bio}>
+                {profile.bio || 'No bio added yet.'}
+              </Text>
             </View>
 
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>Interests</Text>
               <View style={styles.interests}>
                 {profile.interests.map((interest, index) => (
-                  <View
-                    key={interest}
-                    style={[
-                      styles.interestChip,
-                      { backgroundColor: interestColors[index % interestColors.length] },
-                    ]}
-                  >
-                    <Text style={styles.interestText}>{interest}</Text>
-                  </View>
+                  <Chip key={interest} label={interest} colorIndex={index} size="sm" />
                 ))}
+              </View>
+            </View>
+
+            <View style={styles.lookingForCard}>
+              <View style={styles.lookingForIcon}>
+                <Ionicons name="heart-outline" size={20} color={colors.pinkText} />
+              </View>
+              <View>
+                <Text style={styles.lookingForEyebrow}>LOOKING FOR</Text>
+                <Text style={styles.lookingForValue}>
+                  {INTENTION_LABELS[profile.intention]}
+                </Text>
               </View>
             </View>
           </View>
@@ -155,25 +141,25 @@ export default function ProfilePreviewContent() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#FFF9F3',
+    backgroundColor: colors.background,
   },
   scrollContent: {
     flexGrow: 1,
     alignItems: 'center',
-    paddingBottom: 20,
+    paddingBottom: 24,
   },
   pageContent: {
     width: '100%',
     maxWidth: 560,
     flexGrow: 1,
-    backgroundColor: '#FFF9F3',
+    backgroundColor: colors.background,
   },
   photoHero: {
     position: 'relative',
     overflow: 'hidden',
     aspectRatio: 0.91,
-    maxHeight: 460,
-    backgroundColor: '#D8C8B2',
+    maxHeight: 440,
+    backgroundColor: colors.surfaceMuted,
   },
   photoPage: {
     width: '100%',
@@ -188,7 +174,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    backgroundColor: '#E8DFFF',
+    backgroundColor: colors.primarySoft,
   },
   fallbackCircleTop: {
     position: 'absolute',
@@ -209,101 +195,96 @@ const styles = StyleSheet.create({
     backgroundColor: '#FF8B82',
   },
   fallbackInitials: {
+    fontFamily: fonts.heading,
     color: '#49337E',
     fontSize: 74,
-    fontWeight: '700',
   },
-  backButton: {
+  backWrap: {
     position: 'absolute',
-    top: 12,
-    left: 14,
-    width: 38,
-    height: 38,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.94)',
-  },
-  backIcon: {
-    marginTop: -4,
-    color: '#302C43',
-    fontSize: 29,
-    lineHeight: 34,
+    top: 14,
+    left: 16,
   },
   photoCount: {
     position: 'absolute',
-    right: 12,
-    bottom: 12,
-    paddingHorizontal: 9,
+    right: 14,
+    bottom: 14,
+    paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 12,
-    backgroundColor: 'rgba(38, 34, 48, 0.7)',
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(37, 33, 59, 0.72)',
   },
   photoCountText: {
-    color: '#FFFFFF',
-    fontSize: 10,
-    fontWeight: '600',
+    fontFamily: fonts.bodyExtraBold,
+    color: colors.textOnPrimary,
+    fontSize: 11,
   },
   details: {
-    paddingHorizontal: 18,
-    paddingTop: 16,
-    paddingBottom: 28,
+    paddingHorizontal: 20,
+    paddingTop: 18,
   },
   nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    gap: 8,
   },
   name: {
-    color: '#302C43',
-    fontSize: 22,
-    fontWeight: '700',
-  },
-  verifiedMark: {
-    width: 17,
-    height: 17,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 9,
-    backgroundColor: '#6938F5',
-  },
-  verifiedCheck: {
-    color: '#FFFFFF',
-    fontSize: 11,
-    fontWeight: '700',
+    fontFamily: fonts.heading,
+    color: colors.textPrimary,
+    fontSize: 26,
   },
   course: {
-    marginTop: 4,
-    color: '#817C91',
-    fontSize: 12,
+    fontFamily: fonts.body,
+    marginTop: 2,
+    color: colors.textSecondary,
+    fontSize: 13,
   },
   section: {
     marginTop: 20,
   },
   sectionTitle: {
+    fontFamily: fonts.bodyExtraBold,
     marginBottom: 7,
-    color: '#302C43',
-    fontSize: 14,
-    fontWeight: '700',
+    color: colors.textPrimary,
+    fontSize: 15,
   },
   bio: {
-    color: '#6E697A',
-    fontSize: 12,
-    lineHeight: 19,
+    fontFamily: fonts.body,
+    color: colors.textSecondary,
+    fontSize: 14,
+    lineHeight: 20,
   },
   interests: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
   },
-  interestChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 17,
+  lookingForCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.pink,
+    borderRadius: radius.lg,
+    padding: 16,
+    marginTop: 22,
   },
-  interestText: {
-    color: '#514C61',
-    fontSize: 11,
-    fontWeight: '600',
+  lookingForIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  lookingForEyebrow: {
+    fontFamily: fonts.bodyExtraBold,
+    fontSize: 10,
+    letterSpacing: 1.1,
+    color: colors.textMuted,
+  },
+  lookingForValue: {
+    fontFamily: fonts.bodyExtraBold,
+    fontSize: 14,
+    color: colors.textPrimary,
+    marginTop: 2,
   },
 });
