@@ -1,8 +1,8 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import BottomTabBar from '@/components/BottomTabBar';
 import ProfileDetailsCard from '@/components/profile/ProfileDetailsCard';
+import { colors } from '@/theme/tokens';
 
 // Shows the page title; profile actions stay with the buttons below the card.
 function ProfileHeader() {
@@ -56,7 +56,7 @@ function ProfileActions() {
 // Arranges the profile sections in a scrollable, safe-area-aware mobile screen.
 export default function ProfileScreen() {
   return (
-    <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
+    <SafeAreaView edges={['top', 'right', 'left']} style={styles.safeArea}>
       <View style={styles.screen}>
         <ScrollView
           contentContainerStyle={styles.scrollContent}
@@ -67,7 +67,6 @@ export default function ProfileScreen() {
           <CompletenessCard />
           <ProfileActions />
         </ScrollView>
-        <BottomTabBar activeTab="Profile" />
       </View>
     </SafeAreaView>
   );
@@ -76,11 +75,11 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#FFF9F3',
+    backgroundColor: colors.background,
   },
   screen: {
     flex: 1,
-    backgroundColor: '#FFF9F3',
+    backgroundColor: colors.background,
   },
   scrollContent: {
     paddingHorizontal: 16,
@@ -111,13 +110,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 3,
-    borderColor: '#6938F5',
+    borderColor: colors.primary,
     borderRadius: 20,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   progressText: {
-    color: '#302C43',
-    fontSize: 9,
+    color: colors.textPrimary,
+    fontSize: 11,
     fontWeight: '700',
   },
   completenessCopy: {
@@ -125,14 +124,14 @@ const styles = StyleSheet.create({
     marginLeft: 11,
   },
   completenessTitle: {
-    color: '#302C43',
-    fontSize: 12,
+    color: colors.textPrimary,
+    fontSize: 13,
     fontWeight: '700',
   },
   completenessCaption: {
     marginTop: 2,
-    color: '#817C91',
-    fontSize: 10,
+    color: colors.textSecondary,
+    fontSize: 12,
   },
   chevron: {
     color: '#302C43',
@@ -153,16 +152,16 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   primaryButton: {
-    backgroundColor: '#6938F5',
+    backgroundColor: colors.primary,
     elevation: 3,
-    shadowColor: '#6938F5',
+    shadowColor: colors.primary,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
     shadowRadius: 6,
   },
   primaryButtonText: {
-    color: '#FFFFFF',
-    fontSize: 12,
+    color: colors.surface,
+    fontSize: 13,
     fontWeight: '700',
   },
   primaryButtonIcon: {

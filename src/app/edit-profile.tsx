@@ -106,6 +106,14 @@ export default function EditProfileScreen() {
     return nextErrors;
   };
 
+  const returnToProfile = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(tabs)/profile');
+    }
+  };
+
   // Save valid form fields to shared context, then return to My Profile.
   const handleSave = () => {
     const nextErrors = validateDraft();
@@ -123,12 +131,12 @@ export default function EditProfileScreen() {
       bio: draft.bio,
       interests: draft.interests,
     });
-    router.replace('/');
+    returnToProfile();
   };
 
   // Discard the local draft and return without changing shared profile data.
   const handleCancel = () => {
-    router.replace('/');
+    returnToProfile();
   };
 
   const interestOptions = [...new Set([...draft.interests, ...commonInterests])];

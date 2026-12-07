@@ -10,11 +10,10 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import BottomTabBar from '@/components/BottomTabBar';
 import ConversationRow from '@/components/chat/ConversationRow';
 import NewMessageModal from '@/components/chat/NewMessageModal';
 import { useChat } from '@/context/ChatContext';
-import { CHAT_COLORS } from '@/styles/chatTheme';
+import { colors } from '@/theme/tokens';
 import type { UserProfile } from '@/types/user';
 
 /** Displays the searchable list of active conversations matching the Figma design. */
@@ -54,10 +53,7 @@ export default function MessagesScreen() {
   };
 
   return (
-    <SafeAreaView
-      edges={['top', 'right', 'bottom', 'left']}
-      style={styles.safeArea}
-    >
+    <SafeAreaView edges={['top', 'right', 'left']} style={styles.safeArea}>
       <View style={styles.screen}>
         <ScrollView
           showsVerticalScrollIndicator={false}
@@ -83,7 +79,7 @@ export default function MessagesScreen() {
               <Ionicons
                 name="create-outline"
                 size={20}
-                color={CHAT_COLORS.textPrimary}
+                color={colors.textPrimary}
               />
             </Pressable>
           </View>
@@ -93,13 +89,13 @@ export default function MessagesScreen() {
             <Ionicons
               name="search-outline"
               size={18}
-              color={CHAT_COLORS.textSecondary}
+              color={colors.textSecondary}
             />
             <TextInput
               value={searchQuery}
               onChangeText={setSearchQuery}
               placeholder="Search conversations"
-              placeholderTextColor={CHAT_COLORS.textMuted}
+              placeholderTextColor={colors.textMuted}
               style={styles.searchInput}
               returnKeyType="search"
               autoCorrect={false}
@@ -113,7 +109,7 @@ export default function MessagesScreen() {
                 <Ionicons
                   name="close-circle"
                   size={18}
-                  color={CHAT_COLORS.textMuted}
+                  color={colors.textMuted}
                 />
               </Pressable>
             ) : null}
@@ -137,7 +133,7 @@ export default function MessagesScreen() {
                 <Ionicons
                   name="chatbubbles-outline"
                   size={26}
-                  color={CHAT_COLORS.primary}
+                  color={colors.primary}
                 />
               </View>
               <Text style={styles.emptyTitle}>
@@ -153,8 +149,6 @@ export default function MessagesScreen() {
             </View>
           )}
         </ScrollView>
-
-        <BottomTabBar activeTab="Messages" />
       </View>
 
       <NewMessageModal
@@ -169,11 +163,11 @@ export default function MessagesScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: CHAT_COLORS.background,
+    backgroundColor: colors.background,
   },
   screen: {
     flex: 1,
-    backgroundColor: CHAT_COLORS.background,
+    backgroundColor: colors.background,
   },
   scrollContent: {
     paddingHorizontal: 18,
@@ -193,31 +187,31 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 27,
     fontWeight: '800',
-    color: CHAT_COLORS.textPrimary,
+    color: colors.textPrimary,
     letterSpacing: -0.4,
   },
   subtitle: {
-    fontSize: 12,
-    color: CHAT_COLORS.textSecondary,
+    fontSize: 13,
+    color: colors.textSecondary,
     marginTop: 2,
   },
   composeButton: {
     width: 44,
     height: 44,
     borderRadius: 15,
-    backgroundColor: CHAT_COLORS.surface,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: CHAT_COLORS.border,
+    borderColor: colors.border,
   },
   composeButtonPressed: {
-    backgroundColor: CHAT_COLORS.primarySoft,
+    backgroundColor: colors.primarySoft,
   },
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: CHAT_COLORS.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
     borderRadius: 16,
     height: 46,
     paddingHorizontal: 14,
@@ -227,30 +221,30 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 14,
-    color: CHAT_COLORS.textPrimary,
+    color: colors.textPrimary,
     paddingVertical: 0,
   },
   card: {
-    backgroundColor: CHAT_COLORS.surface,
+    backgroundColor: colors.surface,
     borderRadius: 20,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: CHAT_COLORS.border,
+    borderColor: colors.border,
   },
   emptyCard: {
-    backgroundColor: CHAT_COLORS.surface,
+    backgroundColor: colors.surface,
     borderRadius: 20,
     paddingVertical: 34,
     paddingHorizontal: 22,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: CHAT_COLORS.border,
+    borderColor: colors.border,
   },
   emptyIconWrap: {
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: CHAT_COLORS.primarySoft,
+    backgroundColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
@@ -258,12 +252,12 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: CHAT_COLORS.textPrimary,
+    color: colors.textPrimary,
     marginBottom: 4,
   },
   emptyBody: {
     fontSize: 13,
-    color: CHAT_COLORS.textSecondary,
+    color: colors.textSecondary,
     textAlign: 'center',
     lineHeight: 19,
   },

@@ -21,7 +21,13 @@ export default function ProfilePreviewContent() {
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
 
   // Return directly to My Profile without exposing editing controls in this view.
-  const returnToProfile = () => router.replace('/');
+  const returnToProfile = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(tabs)/profile');
+    }
+  };
 
   // Track which shared profile photo is visible in the horizontal gallery.
   const updateActivePhoto = (offsetX: number) => {

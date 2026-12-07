@@ -71,7 +71,7 @@ export default function ChatScreen() {
     if (router.canGoBack()) {
       router.back();
     } else {
-      router.replace('/messages');
+      router.replace('/(tabs)/messages');
     }
   };
 
@@ -102,7 +102,7 @@ export default function ChatScreen() {
             This chat may have been blocked or removed.
           </Text>
           <Pressable
-            onPress={() => router.replace('/messages')}
+            onPress={() => router.replace('/(tabs)/messages')}
             style={styles.returnButton}
           >
             <Text style={styles.returnButtonText}>Back to Messages</Text>
@@ -136,7 +136,7 @@ export default function ChatScreen() {
           style: 'destructive',
           onPress: () => {
             blockConversation(conversation.id);
-            router.replace('/messages');
+            router.replace('/(tabs)/messages');
           },
         },
       ]
@@ -155,7 +155,7 @@ export default function ChatScreen() {
           style: 'destructive',
           onPress: () => {
             deleteConversation(conversation.id);
-            router.replace('/messages');
+            router.replace('/(tabs)/messages');
           },
         },
       ]

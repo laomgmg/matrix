@@ -1,6 +1,7 @@
-import ProfileScreen from '@/components/profile/ProfileScreen';
+import { Redirect } from 'expo-router';
+import { useSession } from '@/context/SessionContext';
 
-// Shows the signed-in user's profile at the app's root route.
-export default function HomeScreen() {
-  return <ProfileScreen />;
+export default function IndexRedirect() {
+  const { session } = useSession();
+  return <Redirect href={session ? '/(tabs)/discover' : '/(auth)/welcome'} />;
 }
