@@ -39,7 +39,7 @@ export default function DiscoverScreen() {
         <View style={styles.emptyContainer}>
           <Text style={styles.emptyIcon}>💗</Text>
           <Text style={styles.emptyTitle}>
-            You've seen everyone!
+            You&apos;ve seen everyone!
           </Text>
           <Text style={styles.emptyText}>
             Come back later to discover more people.
