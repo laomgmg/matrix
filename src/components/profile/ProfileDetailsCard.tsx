@@ -1,72 +1,75 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Avatar from '@/components/ui/Avatar';
+import Chip from '@/components/ui/Chip';
 import { useProfile } from '@/context/ProfileContext';
+import { pickProfilePhoto } from '@/lib/imagePicker';
+import { colors, fonts, radius } from '@/theme';
 
-const interestColors = ['#F0E7FF', '#FFE6E4', '#FFF1BD', '#DDF7F0'];
-
-// Displays the shared profile details without edit or completeness controls.
+/**
+ * Displays the signed-in student's profile card (matches image14.png)
+ * with a quick camera button to update their main photo.
+ */
 export default function ProfileDetailsCard() {
-  const { profile } = useProfile();
-  // Build a short avatar fallback from the first letters of the user's name.
-  const initials = profile.name
-    .split(' ')
-    .map((part) => part[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
+  const { profile, updateProfile } = useProfile();
+
+  const handleChangeMainPhoto = async () => {
+    const uri = await pickProfilePhoto();
+    if (!uri) return;
+    updateProfile({
+      photoUris: [uri, ...profile.photoUris.slice(1)],
+    });
+  };
 
   return (
-    <View style={styles.profileCard}>
+    <View style={styles.card}>
       <View style={styles.banner}>
         <View style={styles.bannerCircleLeft} />
         <View style={styles.bannerCircleRight} />
       </View>
 
-      <View style={styles.profileDetails}>
-        {profile.photoUris[0] ? (
-          <Image
-            accessibilityLabel={`${profile.name}'s profile photo`}
-            source={{ uri: profile.photoUris[0] }}
-            style={styles.avatar}
-          />
-        ) : (
-          <View
-            accessibilityLabel={`${profile.name}'s profile photo placeholder`}
-            style={[styles.avatar, styles.avatarPlaceholder]}
+      <View style={styles.details}>
+        <View style={styles.avatarWrap}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Update main profile photo"
+            onPress={handleChangeMainPhoto}
+            style={styles.avatarFrame}
           >
-            <Text style={styles.avatarInitials}>{initials}</Text>
-          </View>
-        )}
+            <Avatar name={profile.name || 'Student'} uri={profile.photoUris[0]} size={86} rounded={26} />
+            <View style={styles.cameraBadge}>
+              <Ionicons name="camera-outline" size={14} color={colors.textOnPrimary} />
+            </View>
+          </Pressable>
+        </View>
 
         <View style={styles.nameRow}>
-          <Text style={styles.name}>{profile.name}, {profile.age}</Text>
-          <Text accessibilityLabel="Sample profile check" style={styles.nameCheck}>✓</Text>
+          <Text style={styles.name}>
+            {profile.name || 'Student'}, {profile.age}
+          </Text>
+          <Ionicons name="checkmark-circle" size={19} color={colors.primary} />
         </View>
-        <Text style={styles.course}>{profile.department} · {profile.level}</Text>
+
+        <Text style={styles.course}>
+          {profile.department} · {profile.level}
+        </Text>
 
         {profile.mockVerificationLabel ? (
           <View style={styles.verificationBadge}>
-            <Text
-              accessibilityLabel={`Illustrative mock label: ${profile.mockVerificationLabel}`}
-              style={styles.verificationText}
-            >
-              ◇ {profile.mockVerificationLabel}
-            </Text>
+            <Ionicons name="shield-checkmark-outline" size={13} color={colors.mintText} />
+            <Text style={styles.verificationText}>{profile.mockVerificationLabel}</Text>
           </View>
         ) : null}
 
-        <Text style={styles.bio}>{profile.bio}</Text>
+        {profile.bio ? (
+          <Text style={styles.bio}>{profile.bio}</Text>
+        ) : (
+          <Text style={styles.emptyBio}>Add a short bio in Edit profile so people know your vibe.</Text>
+        )}
 
         <View style={styles.interests}>
           {profile.interests.map((interest, index) => (
-            <View
-              key={interest}
-              style={[
-                styles.interestChip,
-                { backgroundColor: interestColors[index % interestColors.length] },
-              ]}
-            >
-              <Text style={styles.interestText}>{interest}</Text>
-            </View>
+            <Chip key={interest} label={interest} colorIndex={index} size="sm" />
           ))}
         </View>
       </View>
@@ -75,126 +78,120 @@ export default function ProfileDetailsCard() {
 }
 
 const styles = StyleSheet.create({
-  profileCard: {
+  card: {
     overflow: 'hidden',
-    borderRadius: 22,
-    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    shadowColor: colors.textPrimary,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.06,
+    shadowRadius: 14,
     elevation: 3,
-    shadowColor: '#302C43',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
   },
   banner: {
-    height: 82,
+    height: 86,
     overflow: 'hidden',
-    backgroundColor: '#6938F5',
+    backgroundColor: colors.primary,
   },
   bannerCircleLeft: {
     position: 'absolute',
     left: -20,
     bottom: -30,
-    width: 58,
-    height: 58,
-    borderRadius: 29,
+    width: 66,
+    height: 66,
+    borderRadius: 33,
     backgroundColor: '#FFD965',
   },
   bannerCircleRight: {
     position: 'absolute',
-    top: -25,
-    right: -5,
-    width: 76,
-    height: 76,
-    borderRadius: 38,
-    backgroundColor: '#FF626A',
+    top: -26,
+    right: -10,
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    backgroundColor: '#FF6B78',
   },
-  profileDetails: {
+  details: {
     alignItems: 'center',
     paddingHorizontal: 18,
-    paddingBottom: 16,
+    paddingBottom: 20,
   },
-  avatar: {
-    width: 82,
-    height: 82,
-    marginTop: -40,
-    borderWidth: 4,
-    borderColor: '#FFFFFF',
-    borderRadius: 41,
+  avatarWrap: {
+    marginTop: -44,
+    marginBottom: 8,
   },
-  avatarPlaceholder: {
+  avatarFrame: {
+    padding: 4,
+    borderRadius: 30,
+    backgroundColor: colors.surface,
+    position: 'relative',
+  },
+  cameraBadge: {
+    position: 'absolute',
+    right: -2,
+    bottom: -2,
+    width: 28,
+    height: 28,
+    borderRadius: 10,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#E8DFFF',
-  },
-  avatarInitials: {
-    color: '#6938F5',
-    fontSize: 25,
-    fontWeight: '700',
+    borderWidth: 2,
+    borderColor: colors.surface,
   },
   nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    marginTop: 7,
+    gap: 6,
   },
   name: {
-    color: '#302C43',
-    fontSize: 18,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  nameCheck: {
-    width: 17,
-    height: 17,
-    overflow: 'hidden',
-    borderRadius: 9,
-    backgroundColor: '#6938F5',
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '700',
-    lineHeight: 17,
-    textAlign: 'center',
+    fontFamily: fonts.heading,
+    fontSize: 22,
+    color: colors.textPrimary,
   },
   course: {
-    marginTop: 3,
-    color: '#817C91',
-    fontSize: 12,
-    textAlign: 'center',
+    fontFamily: fonts.body,
+    fontSize: 13,
+    color: colors.textSecondary,
+    marginTop: 2,
   },
   verificationBadge: {
-    marginTop: 9,
-    paddingHorizontal: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 10,
+    paddingHorizontal: 12,
     paddingVertical: 5,
-    borderRadius: 12,
-    backgroundColor: '#DDF7F0',
+    borderRadius: radius.pill,
+    backgroundColor: colors.mint,
   },
   verificationText: {
-    color: '#318574',
-    fontSize: 10,
-    fontWeight: '600',
+    fontFamily: fonts.bodyExtraBold,
+    fontSize: 11,
+    color: colors.mintText,
   },
   bio: {
-    marginTop: 14,
-    color: '#817C91',
-    fontSize: 12,
-    lineHeight: 18,
+    fontFamily: fonts.body,
+    fontSize: 13,
+    lineHeight: 19,
+    color: colors.textSecondary,
     textAlign: 'center',
+    marginTop: 14,
+  },
+  emptyBio: {
+    fontFamily: fonts.body,
+    fontSize: 12,
+    color: colors.textMuted,
+    textAlign: 'center',
+    marginTop: 14,
   },
   interests: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
     gap: 8,
-    marginTop: 14,
-  },
-  interestChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 18,
-  },
-  interestText: {
-    color: '#514C61',
-    fontSize: 11,
-    fontWeight: '600',
+    marginTop: 16,
   },
 });
